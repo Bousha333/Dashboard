@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Keyloop — The referral network that runs itself</title>
+<meta name="description" content="Keyloop uses AI to route real estate leads to the right agent and keep your lender, inspector, and contractor referrals working — automatically. Join the founding waitlist." />
+<style>
+  :root {
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface-2: #F1EBDD;
+    --ink: #1C1913;
+    --ink-soft: #5F5A4C;
+    --ink-faint: #8A8474;
+    --line: #E4DBC4;
+    --accent: #A8712A;
+    --accent-strong: #8C5C1F;
+    --accent-ink: #FFF9EF;
+    --accent-soft: #F3E4C9;
+    --green: #2E5B44;
+    --green-soft: #E3EEE5;
+    --radius-sm: 3px;
+    --radius: 6px;
+    --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --shadow: 0 1px 2px rgba(28,25,19,0.04), 0 8px 24px -8px rgba(28,25,19,0.10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16140F;
+      --surface: #1E1B14;
+      --surface-2: #272217;
+      --ink: #F2ECDE;
+      --ink-soft: #C3BBA6;
+      --ink-faint: #8D8570;
+      --line: #3B3524;
+      --accent: #DBA857;
+      --accent-strong: #EFC077;
+      --accent-ink: #1B1508;
+      --accent-soft: #3A2C15;
+      --green: #7FC49B;
+      --green-soft: #1E2C22;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #16140F;
+    --surface: #1E1B14;
+    --surface-2: #272217;
+    --ink: #F2ECDE;
+    --ink-soft: #C3BBA6;
+    --ink-faint: #8D8570;
+    --line: #3B3524;
+    --accent: #DBA857;
+    --accent-strong: #EFC077;
+    --accent-ink: #1B1508;
+    --accent-soft: #3A2C15;
+    --green: #7FC49B;
+    --green-soft: #1E2C22;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { max-width: 100%; }
+  a { color: inherit; }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* Header */
+  header.site {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0;
+  }
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .wordmark .mark { color: var(--accent-strong); }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+  }
+  .nav-links a:hover { color: var(--ink); }
+  @media (max-width: 720px) {
+    .nav-links .link-item { display: none; }
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { background: var(--accent-strong); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--ink-faint); }
+
+  /* Hero */
+  .hero {
+    padding: 76px 0 64px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px;
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 44px 0 40px; }
+  }
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    margin: 18px 0 20px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent-strong);
+  }
+  .hero p.lede {
+    font-size: 18.5px;
+    color: var(--ink-soft);
+    max-width: 46ch;
+    margin: 0 0 30px;
+  }
+  .trust-line {
+    margin-top: 22px;
+    font-size: 13.5px;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .trust-line .avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    border: 1px solid var(--line);
+  }
+
+  /* Diagram */
+  .diagram-wrap {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+  }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; }
+  .node-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--ink-soft);
+    letter-spacing: 0.02em;
+  }
+  .node-circle { fill: var(--surface); stroke: var(--line); stroke-width: 1.4; }
+  .node-circle.hub { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+  .edge {
+    stroke: var(--line);
+    stroke-width: 1.4;
+    fill: none;
+  }
+  .edge.flow {
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 7;
+    animation: dash 4.5s linear infinite;
+    opacity: 0.85;
+  }
+  @keyframes dash { to { stroke-dashoffset: -240; } }
+  @media (prefers-reduced-motion: reduce) {
+    .edge.flow { animation: none; }
+  }
+
+  /* Sections */
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  section.hero-section { border-top: none; }
+  .section-head { max-width: 620px; margin-bottom: 40px; }
+  .section-head h2 { font-size: clamp(26px, 3.4vw, 34px); margin-top: 14px; }
+  .section-head p { color: var(--ink-soft); font-size: 16.5px; margin-top: 12px; }
+
+  /* Problem list */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  @media (max-width: 720px) { .problem-grid { grid-template-columns: 1fr; } }
+  .problem-item {
+    background: var(--surface);
+    padding: 26px 28px;
+  }
+  .problem-item .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-strong);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .problem-item p { margin: 10px 0 0; color: var(--ink-soft); font-size: 15px; }
+  .problem-item p.headline { color: var(--ink); font-size: 16.5px; font-weight: 600; margin-top: 8px; font-family: var(--font-body); }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px;
+    background: var(--surface);
+  }
+  .step .num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .step h3 { font-size: 19px; margin-bottom: 8px; }
+  .step p { color: var(--ink-soft); font-size: 15px; margin: 0; }
+
+  /* Who it's for */
+  .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .roles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .roles { grid-template-columns: 1fr; } }
+  .role-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    background: var(--surface);
+  }
+  .role-card .chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 4px 9px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .role-card h3 { font-size: 17px; margin-bottom: 8px; font-family: var(--font-body); font-weight: 700; }
+  .role-card p { color: var(--ink-soft); font-size: 14px; margin: 0; }
+
+  /* Founder note */
+  .founder {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 36px;
+    align-items: start;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 32px;
+  }
+  @media (max-width: 720px) { .founder { grid-template-columns: 1fr; } }
+  .founder blockquote {
+    margin: 0; font-family: var(--font-display); font-size: 21px; line-height: 1.45; color: var(--ink);
+  }
+  .founder .who { margin-top: 16px; font-size: 14px; color: var(--ink-soft); font-family: var(--font-body); }
+  .founder .who strong { color: var(--ink); }
+  .founder .initials {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-strong);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 22px; font-weight: 700;
+    border: 1px solid var(--line);
+  }
+
+  /* Waitlist */
+  .waitlist {
+    background: var(--surface-2);
+  }
+  .waitlist-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  @media (max-width: 860px) { .waitlist-box { grid-template-columns: 1fr; } }
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+  }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--ink);
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 15px;
+    font-family: var(--font-body);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .field input:focus, .field select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
+  .form-card .btn-primary { width: 100%; padding: 13px 20px; font-size: 15px; margin-top: 4px; }
+  .form-note { font-size: 12.5px; color: var(--ink-faint); margin-top: 12px; text-align: center; }
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 30px 10px;
+  }
+  .success-msg .check {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--green-soft); color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px; font-size: 20px;
+  }
+  .success-msg h3 { font-family: var(--font-body); font-size: 18px; margin-bottom: 6px; }
+  .success-msg p { color: var(--ink-soft); font-size: 14.5px; margin: 0; }
+  .whats-included li { margin-bottom: 12px; color: var(--ink-soft); font-size: 15px; }
+  .whats-included { padding-left: 20px; }
+  .whats-included li::marker { color: var(--accent); }
+
+  footer.site {
+    padding: 40px 0 56px;
+    border-top: 1px solid var(--line);
+  }
+  .footer-row {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .footer-row .wordmark { font-size: 16px; }
+  .footer-row .fine { font-size: 13px; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="container nav">
+    <a href="#top" class="wordmark"><span class="mark">Key</span>loop</a>
+    <nav class="nav-links">
+      <a class="link-item" href="#how-it-works">How it works</a>
+      <a class="link-item" href="#who-its-for">Who it's for</a>
+      <a href="#waitlist" class="btn btn-primary">Join the waitlist</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero-section">
+    <div class="container hero">
+      <div>
+        <span class="eyebrow">Founding waitlist — opening in your market first</span>
+        <h1>Your referral network,<br /><em>on autopilot.</em></h1>
+        <p class="lede">Keyloop is AI automation built for real estate agents. It routes new leads to the right person and keeps your lenders, inspectors, and contractors on a follow-up loop — so a referral never just... dies in a group chat.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="#waitlist" class="btn btn-primary">Get early access</a>
+          <a href="#how-it-works" class="btn btn-ghost">See how it works</a>
+        </div>
+        <div class="trust-line">
+          <span class="avatar">SB</span>
+          Built by a working agent, for the network they already run.
+        </div>
+      </div>
+
+      <div class="diagram-wrap" aria-hidden="true">
+        <svg viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg">
+          <line class="edge flow" x1="240" y1="200" x2="240" y2="60" />
+          <line class="edge flow" x1="240" y1="200" x2="380" y2="120" />
+          <line class="edge flow" x1="240" y1="200" x2="400" y2="260" />
+          <line class="edge flow" x1="240" y1="200" x2="260" y2="350" />
+          <line class="edge flow" x1="240" y1="200" x2="90" y2="290" />
+          <line class="edge" x1="240" y1="200" x2="80" y2="130" />
+
+          <circle class="node-circle hub" cx="240" cy="200" r="42" />
+          <text x="240" y="196" text-anchor="middle" class="node-label" style="font-weight:700; fill: var(--accent-strong); font-size:11px;">YOU</text>
+          <text x="240" y="210" text-anchor="middle" class="node-label" style="font-size:9px;">agent hub</text>
+
+          <circle class="node-circle" cx="240" cy="60" r="30" />
+          <text x="240" y="64" text-anchor="middle" class="node-label">New Lead</text>
+
+          <circle class="node-circle" cx="380" cy="120" r="30" />
+          <text x="380" y="124" text-anchor="middle" class="node-label">Lender</text>
+
+          <circle class="node-circle" cx="400" cy="260" r="30" />
+          <text x="400" y="264" text-anchor="middle" class="node-label">Contractor</text>
+
+          <circle class="node-circle" cx="260" cy="350" r="30" />
+          <text x="260" y="354" text-anchor="middle" class="node-label">Buyer</text>
+
+          <circle class="node-circle" cx="90" cy="290" r="30" />
+          <text x="90" y="294" text-anchor="middle" class="node-label">Termite / Pest</text>
+
+          <circle class="node-circle" cx="80" cy="130" r="30" />
+          <text x="80" y="134" text-anchor="middle" class="node-label">Title &amp; Escrow</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="problem">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">The problem</span>
+        <h2>Your best referrals die in a text thread.</h2>
+        <p>You already have the network — a lender, a termite guy, a contractor you trust. The leads are there too. What's missing is the system that connects them without you having to remember to.</p>
+      </div>
+      <div class="problem-grid">
+        <div class="problem-item">
+          <span class="tag">01 — Follow-up</span>
+          <p class="headline">The lead goes cold in 48 hours.</p>
+          <p>A buyer inquires, you're at a showing, and by the time you text back they've called three other agents.</p>
+        </div>
+        <div class="problem-item">
+          <span class="tag">02 — Referrals out</span>
+          <p class="headline">You refer people and never hear back.</p>
+          <p>You send a client to your inspector or lender and have no idea if they ever connected — or closed.</p>
+        </div>
+        <div class="problem-item">
+          <span class="tag">03 — Referrals in</span>
+          <p class="headline">Your network sends you leads you can't act on fast enough.</p>
+          <p>Your lender or contractor hands you a warm lead, but by the time you circle back, it's not warm anymore.</p>
+        </div>
+        <div class="problem-item">
+          <span class="tag">04 — No system</span>
+          <p class="headline">It all lives in your head and your phone.</p>
+          <p>Every agent has a mental Rolodex. Almost none of it survives a busy week, let alone a vacation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Three moving parts. Zero manual chasing.</h2>
+        <p>Keyloop sits underneath the relationships you already have and keeps them moving with AI-driven outreach.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="num">Step 1</span>
+          <h3>Build your circle</h3>
+          <p>Add the lenders, inspectors, contractors, and agents you already work with. Tag what each one does and where they cover.</p>
+        </div>
+        <div class="step">
+          <span class="num">Step 2</span>
+          <h3>Keyloop routes it</h3>
+          <p>New leads and incoming referrals get matched to the right person in your circle automatically, based on location, specialty, and availability.</p>
+        </div>
+        <div class="step">
+          <span class="num">Step 3</span>
+          <h3>AI keeps it warm</h3>
+          <p>Automated texts and emails follow up on your behalf — nudging leads, checking in on referrals, and telling you exactly when a human needs to step in.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="who-its-for">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Who it's for</span>
+        <h2>One network, everyone in the deal.</h2>
+        <p>Keyloop is built for the people who make a real estate transaction actually happen — not just the agent.</p>
+      </div>
+      <div class="roles">
+        <div class="role-card">
+          <span class="chip">Agents</span>
+          <h3>Never let a lead go quiet</h3>
+          <p>Automatic follow-up on every buyer and seller inquiry, plus a live view of every referral you've sent out.</p>
+        </div>
+        <div class="role-card">
+          <span class="chip">Lenders</span>
+          <h3>Get looped in earlier</h3>
+          <p>Get matched with agents actively working buyers in your area — before the pre-approval conversation even starts.</p>
+        </div>
+        <div class="role-card">
+          <span class="chip">Inspectors</span>
+          <h3>Steady, qualified referrals</h3>
+          <p>Termite, home, and pest inspectors get routed real transactions instead of chasing cold callbacks.</p>
+        </div>
+        <div class="role-card">
+          <span class="chip">Contractors</span>
+          <h3>Post-close jobs, automatically</h3>
+          <p>Get connected to buyers and sellers who need work done — repairs, renovations, staging — right when they need it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="founder">
+    <div class="container">
+      <div class="founder">
+        <div>
+          <div class="initials">SB</div>
+        </div>
+        <div>
+          <blockquote>"I'm a real estate agent. I built Keyloop because I was losing leads and referrals to nothing more than a busy week — not to competition."</blockquote>
+          <p class="who"><strong>Shane Boukorras</strong> — Founder, Keyloop. Working real estate agent building the tool he needed for his own network of agents, lenders, and vendors.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="waitlist" class="waitlist">
+    <div class="container">
+      <div class="waitlist-box">
+        <div>
+          <span class="eyebrow">Founding waitlist</span>
+          <h2 style="font-size: clamp(24px, 3vw, 30px); margin-top: 14px;">Get early access — and help shape it.</h2>
+          <p style="color: var(--ink-soft); margin-top: 14px; max-width: 42ch;">The first 100 people on the waitlist get free access during the beta, direct input on features, and a permanent founding-member rate after launch.</p>
+          <ul class="whats-included" style="margin-top: 24px;">
+            <li><strong style="color:var(--ink)">Free beta access</strong> — no cost while we build with you.</li>
+            <li><strong style="color:var(--ink)">Priority onboarding</strong> in your market, agents and their circle together.</li>
+            <li><strong style="color:var(--ink)">Locked-in founding rate</strong> once we launch pricing.</li>
+          </ul>
+        </div>
+
+        <div class="form-card">
+          <form id="waitlist-form" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+            <input type="hidden" name="form-name" value="waitlist" />
+            <p style="display:none;"><label>Don't fill this out: <input name="bot-field" /></label></p>
+
+            <div class="field">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="name" required autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required autocomplete="email" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="role">I am a...</label>
+                <select id="role" name="role" required>
+                  <option value="">Select one</option>
+                  <option value="Agent">Real estate agent</option>
+                  <option value="Lender">Lender / loan officer</option>
+                  <option value="Inspector">Home / termite inspector</option>
+                  <option value="Contractor">Contractor / trade</option>
+                  <option value="Title">Title / escrow</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="market">Market / city</label>
+                <input type="text" id="market" name="market" placeholder="e.g. Miami, FL" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Join the waitlist</button>
+            <p class="form-note">No spam. One email when it's your turn to get in.</p>
+          </form>
+
+          <div class="success-msg" id="success-msg">
+            <div class="check">&#10003;</div>
+            <h3>You're on the list.</h3>
+            <p>We'll reach out as Keyloop opens up in your market. Thanks for getting in early.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container footer-row">
+    <a href="#top" class="wordmark"><span class="mark">Key</span>loop</a>
+    <span class="fine">&copy; 2026 Keyloop. Built for agents, by an agent.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('waitlist-form');
+  var success = document.getElementById('success-msg');
+  if (!form) return;
+
+  function encode(data) {
+    return Object.keys(data)
+      .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]); })
+      .join('&');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var formData = new FormData(form);
+    var payload = {};
+    formData.forEach(function (value, key) { payload[key] = value; });
+
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: encode(payload)
+    })
+      .catch(function () { /* still show success client-side */ })
+      .finally(function () {
+        form.style.display = 'none';
+        success.style.display = 'block';
+      });
+  });
+})();
+</script>
+
+</body>
+</html>
