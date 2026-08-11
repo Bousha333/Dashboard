@@ -30,6 +30,8 @@ These are warm relationships — lead with the relationship, not the pitch.
 
 If they say yes → text them the waitlist link immediately while you're still on the phone. Don't let it go to "I'll send it later."
 
+If they want to talk it through instead of just clicking a link, send this: **https://calendly.com/shane-boukorrasgroup/keyloop-intro-call** — 15 minutes, booked directly on your calendar, zero back-and-forth.
+
 ### Text/SMS version
 
 > "Hey [Name] — building something called Keyloop, it's an AI tool that automates follow-up on the referrals we send each other so nothing goes cold. Getting a founding waitlist together before it launches — free during beta + locked rate after. Want the link? Takes 30 seconds."
